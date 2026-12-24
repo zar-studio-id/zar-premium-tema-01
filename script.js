@@ -241,6 +241,27 @@
     });
   }, { passive: true });
 
+  // Pause/Resume animasi per halaman agar ringan di HP Android
+  const bandIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        en.target.classList.toggle("is-visible", en.isIntersecting);
+      });
+    },
+    { threshold: 0.01, rootMargin: "120px 0px" }
+  );
+  document.querySelectorAll(".band").forEach((b) => bandIO.observe(b));
+
+  const heroIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        en.target.classList.toggle("offscreen", !en.isIntersecting);
+      });
+    },
+    { threshold: 0.01 }
+  );
+  heroIO.observe($("heroStage"));
+
   // Staggered Scroll Reveal (seluruh kartu, bingkai foto & 10 galeri)
   const io = new IntersectionObserver(
     (entries) => {
