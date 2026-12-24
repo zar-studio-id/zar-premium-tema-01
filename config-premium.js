@@ -48,7 +48,7 @@ window.PREMIUM_CONFIG = {
     source: "QS. Ar-Rum (30) : 21"
   },
 
-  audioUrl: "",
+  audioUrl: "assets/music.mp3",
 
   // 5 LAPISAN ILUSTRASI 2.5D ASLI (di folder assets/)
   layers: {
@@ -104,7 +104,9 @@ window.PREMIUM_CONFIG = {
   ],
 
   // Add-on Live Streaming (hanya tampil jika addons.liveStreaming = true)
-  liveStream: {
+  addons: {
+  liveStreaming: false 
+  },
     date: "Minggu, 22 November 2026",
     time: "10:00 WIB - Selesai",
     platformLabel: "Tonton Live",
