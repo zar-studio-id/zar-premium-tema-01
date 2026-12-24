@@ -13,6 +13,10 @@ window.PREMIUM_CONFIG = {
     email: "zakialfaridho7@gmail.com"
   },
 
+  // MODE DEMO: true = ucapan hanya simulasi lokal di browser (tidak kirim ke SheetDB)
+  // Ubah ke false saat membuat undangan asli untuk klien agar RSVP berjalan real-time
+  demoMode: true,
+
   // TOGGLE ADD-ON (true = tampilkan, false = sembunyikan otomatis)
   addons: {
     liveStreaming: false

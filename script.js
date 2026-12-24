@@ -318,7 +318,8 @@
   }
   renderWishes();
 
-  if (cfg.rsvpEndpoint) {
+  const isDemo = Boolean(cfg.demoMode);
+  if (!isDemo && cfg.rsvpEndpoint) {
     fetch(cfg.rsvpEndpoint)
       .then((r) => r.json())
       .then((data) => {
@@ -349,9 +350,9 @@
     try { localStorage.setItem(STORE, JSON.stringify(wishes)); } catch {}
     renderWishes();
     e.target.reset();
-    showToast("Ucapan terkirim");
+    showToast(isDemo ? "Ucapan tersimpan (mode demo)" : "Ucapan terkirim");
 
-    if (cfg.rsvpEndpoint) {
+    if (!isDemo && cfg.rsvpEndpoint) {
       try {
         await fetch(cfg.rsvpEndpoint, {
           method: "POST",
