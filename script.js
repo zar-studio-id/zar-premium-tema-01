@@ -49,12 +49,19 @@
   $("groomParent").textContent = cfg.couple.groom.childOrder;
   $("groomIg").textContent = cfg.couple.groom.instagram;
 
-  // 5 Lapisan Ilustrasi 2.5D
+  // 5 Lapisan Ilustrasi 2.5D di Opening Hero
   if (cfg.layers.background) $("bgLayer").style.backgroundImage = `url('${cfg.layers.background}')`;
   if (cfg.layers.trees) $("treesLayer").style.backgroundImage = `url('${cfg.layers.trees}')`;
   if (cfg.layers.midground) $("midLayer").style.backgroundImage = `url('${cfg.layers.midground}')`;
   if (cfg.layers.fgLeft) $("fgLeftLayer").style.backgroundImage = `url('${cfg.layers.fgLeft}')`;
   if (cfg.layers.fgRight) $("fgRightLayer").style.backgroundImage = `url('${cfg.layers.fgRight}')`;
+
+  // Terapkan background bayangan & dekorasi sudut ke sampul dan SEMUA halaman
+  document.querySelectorAll("[data-layer]").forEach((el) => {
+    const key = el.dataset.layer;
+    const url = cfg.layers && cfg.layers[key];
+    if (url) el.style.backgroundImage = `url('${url}')`;
+  });
 
   // Branding
   $("brandHome").textContent = cfg.brand.name;
@@ -63,11 +70,11 @@
   $("brandIg").href = cfg.brand.instagram;
   $("brandWa").href = cfg.brand.whatsapp;
 
-  // Acara
+  // Acara (dengan animasi muncul arch)
   $("eventsStack").innerHTML = cfg.events
     .map(
-      (ev) => `
-      <div class="ev-arch anim">
+      (ev, i) => `
+      <div class="ev-arch anim reveal-arch" style="transition-delay:${i * 140}ms">
         <h3>${ev.title}</h3>
         <p class="ev-day">${ev.day}</p>
         <p class="ev-num">${ev.dateNum}</p>
@@ -75,16 +82,16 @@
         <p class="ev-time">${ev.time}</p>
         <p class="ev-venue"><strong>${ev.venue}</strong></p>
         <p class="ev-addr">${ev.address}</p>
-        <a class="btn-main" href="${ev.mapUrl}" target="_blank" rel="noopener noreferrer">Lihat Lokasi</a>
+        <a class="btn-main btn-shimmer" href="${ev.mapUrl}" target="_blank" rel="noopener noreferrer">Lihat Lokasi</a>
       </div>`
     )
     .join("");
 
-  // Love Story
+  // Love Story (muncul bergantian kiri/kanan bertahap)
   $("storyWrap").innerHTML = cfg.loveStory
     .map(
-      (s) => `
-      <div class="s-item anim">
+      (s, i) => `
+      <div class="s-item anim ${i % 2 === 0 ? "reveal-right" : "reveal-rise"}" style="transition-delay:${i * 110}ms">
         <span>${s.year}</span>
         <h4>${s.stage}</h4>
         <p>${s.text}</p>
@@ -92,14 +99,22 @@
     )
     .join("");
 
-  // Galeri 10 Bingkai + Lightbox
+  // Galeri 10 Bingkai + Animasi muncul per foto saat di-scroll + Lightbox
   $("galleryGrid").innerHTML = cfg.gallery
-    .map(
-      (g, idx) => `
-      <div class="g-frame ${g.frame || "rect"}" data-idx="${idx}">
-        <img src="${g.src}" alt="${g.caption || `Foto ${idx + 1}`}" loading="lazy" />
-      </div>`
-    )
+    .map((g, idx) => {
+      const cls = g.frame || "rect";
+      const isWide = cls.includes("wide");
+      const animClass = isWide
+        ? "reveal-zoom"
+        : idx % 2 === 0
+        ? "reveal-left"
+        : "reveal-right";
+      const delay = isWide ? 80 : (idx % 2) * 110;
+      return `
+        <div class="g-frame ${cls} anim ${animClass}" data-idx="${idx}" style="transition-delay:${delay}ms">
+          <img src="${g.src}" alt="${g.caption || `Foto ${idx + 1}`}" loading="lazy" />
+        </div>`;
+    })
     .join("");
 
   const lb = $("lb");
@@ -198,25 +213,35 @@
     playMusic();
   });
 
-  // Parallax Scroll halus 5 lapisan
-  const layers = Array.from(document.querySelectorAll("#heroStage .layer"));
+  // Parallax Scroll Halus (bekerja pada wrapper agar tidak bentrok dengan keyframe CSS)
+  const heroWraps = Array.from(document.querySelectorAll("#heroStage .parallax-wrap"));
+  const bandShadows = Array.from(document.querySelectorAll(".band-shadow[data-pdepth]"));
   let tick = false;
   window.addEventListener("scroll", () => {
     if (tick) return;
     tick = true;
     requestAnimationFrame(() => {
       const y = window.scrollY;
-      if (y < window.innerHeight * 1.2) {
-        layers.forEach((el) => {
+      const vh = window.innerHeight;
+      if (y < vh * 1.3) {
+        heroWraps.forEach((el) => {
           const d = parseFloat(el.dataset.depth || "0.2");
           el.style.transform = `translate3d(0, ${y * d}px, 0)`;
         });
       }
+      bandShadows.forEach((el) => {
+        const rect = el.parentElement.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+          const d = parseFloat(el.dataset.pdepth || "0.06");
+          const offset = (rect.top - vh * 0.5) * d;
+          el.style.transform = `translate3d(0, ${offset}px, 0) scale(1.06)`;
+        }
+      });
       tick = false;
     });
   }, { passive: true });
 
-  // Staggered Scroll Reveal
+  // Staggered Scroll Reveal (seluruh kartu, bingkai foto & 10 galeri)
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((en) => {
@@ -226,7 +251,7 @@
         }
       });
     },
-    { threshold: 0.14 }
+    { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
   );
   document.querySelectorAll(".anim").forEach((el) => io.observe(el));
 
