@@ -104,9 +104,7 @@ window.PREMIUM_CONFIG = {
   ],
 
   // Add-on Live Streaming (hanya tampil jika addons.liveStreaming = true)
-  addons: {
-  liveStreaming: false 
-  },
+  liveStream: {
     date: "Minggu, 22 November 2026",
     time: "10:00 WIB - Selesai",
     platformLabel: "Tonton Live",
