@@ -451,7 +451,6 @@ body.locked { overflow: hidden; height: 100svh; }
   animation: slowAmbientZoom 26s ease-in-out infinite alternate;
 }
 .band-shadow.light-mode {
-  opacity: 0.11;
   opacity: 0.085;
   filter: saturate(0.45);
 }
